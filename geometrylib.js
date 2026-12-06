@@ -145,7 +145,7 @@ function Angle(
   ctx.strokeStyle = color;
   ctx.stroke();
   if (drawInfo) {
-    DrawText(`${((180 / Math.PI) * value).toFixed(0)}°`, x, y + 70);
+    DrawText(`${((180 / Math.PI) * value).toFixed(0)}°`, x, y + 70, true);
   }
 }
 
@@ -153,6 +153,7 @@ function DrawText(
   string,
   x = 0,
   y = 0,
+  overlap = false,
   size = 27,
   font = "serif",
   color = defaultColor,
@@ -166,7 +167,10 @@ function DrawText(
     element.style.position = "absolute";
     element.style.font = `${size}px ${font}`;
     element.style.color = color;
-    element.style.cursor = "default";
+    element.style.cursor = "text";
+    if (overlap) {
+      element.style.cursor = "default";
+    }
     container.appendChild(element);
   }
   if (!(element.textContent === string)) {
@@ -261,6 +265,7 @@ function DrawDraggablePoint(point, color = defaultColor, drawInfo = true) {
       `(${(point.x * ratio).toFixed(1)}, ${(point.y * ratio).toFixed(1)})`,
       point.x + 20,
       point.y - 10,
+      true,
     );
   }
 }
@@ -443,6 +448,40 @@ function Tick() {
   } else {
     Update();
   }
+
+  const containerrect = container.getBoundingClientRect();
+  for (var i = 0; i < container.children.length; i++) {
+    const child = container.children[i];
+    if (child.tagName != "SPAN" || child.style.cursor != "text") {
+      continue;
+    }
+    const thisrect = child.getBoundingClientRect();
+    for (var j = 0; j < container.children.length; j++) {
+      if (i == j) {
+        continue;
+      }
+      const other = container.children[j];
+      if (other.tagName != "SPAN") {
+        continue;
+      }
+      const otherrect = other.getBoundingClientRect();
+      if (
+        thisrect.x <= otherrect.x + otherrect.width &&
+        thisrect.x + thisrect.width >= otherrect.x &&
+        thisrect.y <= otherrect.y + otherrect.height &&
+        thisrect.y + thisrect.height >= otherrect.y
+      ) {
+        if (thisrect.y < otherrect.y) {
+          child.style.top = `${otherrect.y - thisrect.height - containerrect.y}px`;
+          console.log("aabb intersect upp");
+        } else {
+          child.style.top = `${otherrect.y + otherrect.height - containerrect.y}px`;
+          console.log("aabb intersect downn");
+        }
+      }
+    }
+  }
+
   pointer.downnow = false;
   pointer.relativeX = 0;
   pointer.relativeY = 0;

@@ -39,27 +39,34 @@ function Update() {
     tri_angle = Math.PI / 2 - tri_angle;
   }
   DrawText(
-    `${(scalar * ratio).toFixed(1)} sin${(tri_angle * (180 / Math.PI)).toFixed(0)}°`,
-    vec.x + 10,
-    vec.y / 2,
-    18,
+    `${(scalar * ratio).toFixed(1)}(${vecn.x.toFixed(1)}, ${vecn.y.toFixed(1)})<br>= (${(vec.x * ratio).toFixed(1)}, ${(vec.y * ratio).toFixed(1)})`,
+    vec.x + 20,
+    vec.y + 60,
   );
+  if (vec.x > 0) {
+    DrawText(
+      `${(scalar * ratio).toFixed(1)} sin${(tri_angle * (180 / Math.PI)).toFixed(0)}°`,
+      vec.x + 10,
+      vec.y / 2,
+      true,
+      18,
+    );
+  } else {
+    DrawText(
+      `${(scalar * ratio).toFixed(1)} sin${(tri_angle * (180 / Math.PI)).toFixed(0)}°`,
+      vec.x - 80,
+      vec.y / 2,
+      true,
+      18,
+    );
+  }
   DrawText(
     `${(scalar * ratio).toFixed(1)} cos${(tri_angle * (180 / Math.PI)).toFixed(0)}°`,
     vec.x / 2 - 20,
     0,
+    true,
     18,
   );
   DrawAdjustableAngle(angle);
   DrawDraggablePoint(vec, undefined, false);
-  DrawText(
-    `${(scalar * ratio).toFixed(1)}(${vecn.x.toFixed(1)}, ${vecn.y.toFixed(1)})`,
-    vec.x,
-    vec.y + 60,
-  );
-  DrawText(
-    `= (${(vec.x * ratio).toFixed(1)}, ${(vec.y * ratio).toFixed(1)})`,
-    vec.x + 10,
-    vec.y + 30,
-  );
 }
